@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pour toi, Chouchou 💫</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Sacramento&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep: #04020f;
+  --accent: #c9a96e;
+  --gold: #e8c97a;
+  --rose: #e8677a;
+  --soft: #d4b8f0;
+  --white: #f0ecff;
+  --text: #d8d0f0;
+  --green: #7dda8a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:var(--deep); color:var(--text);
+  font-family:'Jost',sans-serif; font-weight:300; overflow-x:hidden; }
+
+/* CANVAS */
+#stars-canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.hearts-container { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.falling-heart { position:absolute; top:-50px; animation:fall linear infinite; opacity:0; }
+@keyframes fall {
+  0%   { transform:translateY(0) rotate(0deg); opacity:.7; }
+  100% { transform:translateY(110vh) rotate(360deg); opacity:0; }
+}
+
+/* SCREENS */
+.screen {
+  position:relative; z-index:10;
+  min-height:100vh;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px 70px;
+  text-align:center;
+}
+.screen.active { display:flex; animation:fadeIn .9s ease forwards; }
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(22px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ══ SPLASH ══ */
+.splash-name {
+  font-family:'Sacramento',cursive;
+  font-size:clamp(3rem,13vw,6.5rem);
+  color:var(--gold);
+  text-shadow:0 0 60px rgba(232,201,122,.5);
+  animation:glow 2.5s ease-in-out infinite alternate;
+  margin-bottom:10px;
+}
+@keyframes glow {
+  from { text-shadow:0 0 20px rgba(232,201,122,.3); }
+  to   { text-shadow:0 0 80px rgba(232,201,122,.8),0 0 120px rgba(232,103,122,.3); }
+}
+.splash-sub {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:clamp(1rem,3vw,1.4rem); color:var(--soft); opacity:.8; margin-bottom:44px;
+}
+.splash-q {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.3rem,4.5vw,2rem); color:var(--white); margin-bottom:50px; line-height:1.6;
+}
+.splash-btns {
+  position:relative; width:100%; max-width:380px; height:130px;
+  display:flex; align-items:center; justify-content:center;
+}
+.btn-no {
+  position:absolute;
+  background:transparent; border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.45); font-family:'Jost',sans-serif; font-size:1rem;
+  padding:12px 32px; border-radius:50px; cursor:pointer; transition:all .15s;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:5;
+}
+.btn-yes {
+  position:absolute;
+  background:linear-gradient(135deg,var(--rose),#b03050);
+  border:none; color:white;
+  font-family:'Cormorant Garamond',serif; font-size:1.35rem;
+  padding:16px 44px; border-radius:50px; cursor:pointer;
+  box-shadow:0 0 40px rgba(232,103,122,.5);
+  opacity:0; pointer-events:none; transition:opacity .8s;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:4;
+  white-space:nowrap;
+}
+.btn-yes.visible { opacity:1; pointer-events:all; }
+
+/* ══ CARD ══ */
+.card {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(201,169,110,.15);
+  border-radius:14px;
+  padding:clamp(22px,6vw,52px);
+  max-width:640px; width:100%;
+  position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(201,169,110,.06) 0%,transparent 65%);
+  pointer-events:none;
+}
+.lbl { font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+.big-icon { font-size:3rem; margin-bottom:16px; display:block; }
+.card-title { font-family:'Sacramento',cursive; font-size:clamp(2rem,7vw,4rem); color:var(--gold); margin-bottom:16px; line-height:1.1; }
+.card-body { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(.95rem,2.6vw,1.2rem); line-height:2; color:var(--text); }
+.card-body p { margin-bottom:16px; }
+.divider { width:60px; height:1px; background:linear-gradient(to right,transparent,var(--accent),transparent); margin:0 auto 26px; }
+
+/* ══ BTN PRINCIPAL ══ */
+.btn-main {
+  margin-top:30px;
+  background:linear-gradient(135deg,var(--accent),var(--rose));
+  border:none; color:white;
+  font-family:'Jost',sans-serif; font-weight:300; font-size:.9rem; letter-spacing:.1em;
+  padding:14px 38px; border-radius:50px; cursor:pointer;
+  box-shadow:0 0 28px rgba(201,169,110,.25); transition:all .3s;
+}
+.btn-main:hover { transform:scale(1.04); box-shadow:0 0 40px rgba(201,169,110,.4); }
+
+/* ══ ÉNIGME ══ */
+.progress { display:flex; gap:8px; justify-content:center; margin-bottom:28px; flex-wrap:wrap; }
+.pdot {
+  width:9px; height:9px; border-radius:50%;
+  background:rgba(201,169,110,.15); border:1px solid rgba(201,169,110,.25); transition:all .5s;
+}
+.pdot.done { background:var(--accent); box-shadow:0 0 8px var(--accent); }
+.pdot.cur  { background:var(--rose); box-shadow:0 0 10px var(--rose); transform:scale(1.4); }
+
+.enigme-num { font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+.enigme-q {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:clamp(1.05rem,3vw,1.5rem); color:var(--white); line-height:1.7; margin-bottom:26px;
+}
+.choices { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+.choice-btn {
+  background:rgba(255,255,255,.04); border:1px solid rgba(201,169,110,.2);
+  color:var(--text); font-family:'Jost',sans-serif; font-size:.88rem;
+  padding:13px 20px; border-radius:50px; cursor:pointer; transition:all .3s; text-align:left;
+}
+.choice-btn:hover:not(:disabled) { background:rgba(201,169,110,.1); border-color:var(--accent); }
+.choice-btn.wrong  { border-color:var(--rose); background:rgba(232,103,122,.1); animation:shake .4s; }
+.choice-btn.correct{ border-color:var(--green); background:rgba(125,218,138,.08); }
+@keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
+
+.input-row { display:flex; gap:10px; margin-bottom:12px; }
+.enigme-input {
+  flex:1; background:rgba(255,255,255,.05); border:1px solid rgba(201,169,110,.2); border-radius:50px;
+  color:var(--white); font-family:'Cormorant Garamond',serif; font-size:1.1rem;
+  padding:12px 20px; outline:none; text-align:center; transition:border-color .3s;
+}
+.enigme-input:focus  { border-color:var(--accent); }
+.enigme-input.error  { border-color:var(--rose); animation:shake .4s; }
+.enigme-input.ok     { border-color:var(--green); }
+.enigme-submit {
+  background:linear-gradient(135deg,var(--accent),var(--rose)); border:none; color:white;
+  font-family:'Jost',sans-serif; font-size:.9rem; padding:12px 22px; border-radius:50px;
+  cursor:pointer; white-space:nowrap; transition:all .3s;
+}
+.enigme-submit:hover { transform:scale(1.05); }
+.feedback { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; min-height:26px; margin-bottom:4px; }
+.feedback.ok { color:var(--green); }
+.feedback.ko { color:var(--rose); }
+.hint-txt { font-size:.7rem; color:rgba(212,184,240,.32); margin-top:4px; }
+
+/* ══ REVEAL ══ */
+.reveal-box {
+  margin-top:26px; border-top:1px solid rgba(201,169,110,.15); padding-top:24px;
+  animation:fadeIn .8s forwards;
+}
+.reveal-title { font-family:'Sacramento',cursive; font-size:clamp(1.8rem,5vw,2.8rem); color:var(--gold); margin-bottom:12px; }
+.reveal-text {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:clamp(.92rem,2.5vw,1.1rem); line-height:1.9; color:var(--soft); margin-bottom:14px;
+}
+
+/* UPLOAD PHOTOS */
+.upload-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+.upload-slot {
+  width:80px; height:80px; border-radius:8px;
+  background:rgba(255,255,255,.03); border:1px dashed rgba(201,169,110,.3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; overflow:hidden; position:relative; transition:all .3s;
+  flex-shrink:0;
+}
+.upload-slot:hover { border-color:var(--accent); background:rgba(201,169,110,.06); }
+.upload-slot input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.upload-slot-icon { font-size:1.5rem; pointer-events:none; }
+.upload-slot img,
+.upload-slot video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:8px; }
+
+/* ══ LETTRE FINALE ══ */
+#s-final .card { text-align:left; }
+.letter-quote { position:absolute; top:-16px; left:20px; font-family:'Cormorant Garamond',serif; font-size:4rem; color:var(--accent); opacity:.22; line-height:1; }
+.final-heart { font-size:3.5rem; display:block; text-align:center; margin-bottom:18px; animation:heartbeat 1.6s ease-in-out infinite; }
+@keyframes heartbeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.14);} }
+.letter-sign { font-family:'Sacramento',cursive; font-size:2.2rem; color:var(--gold); text-align:right; margin-top:24px; }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="hearts-container" id="hearts"></div>
+
+<!-- ══════════ SPLASH ══════════ -->
+<div class="screen active" id="s-splash">
+  <div class="splash-name">Djenie Flore</div>
+  <div class="splash-sub">Une question importante ce soir…</div>
+  <div class="splash-q">Veux-tu être<br>ma Valentine ? 🌹</div>
+  <div class="splash-btns">
+    <button class="btn-no"  id="btn-no">Non</button>
+    <button class="btn-yes" id="btn-yes" onclick="go('s-intro')">Oui, avec tout mon cœur 💛</button>
+  </div>
+</div>
+
+<!-- ══════════ INTRO ══════════ -->
+<div class="screen" id="s-intro">
+  <div class="card">
+    <div class="lbl">Saint-Valentin 2025</div>
+    <span class="big-icon">🌙</span>
+    <div class="card-title">Chouchou</div>
+    <div class="divider"></div>
+    <div class="card-body">
+      <p>Ce soir, je t'ai préparé quelque chose de spécial.</p>
+      <p>Une petite chasse au trésor rien que pour toi — des énigmes tirées de <em>notre</em> histoire, de nos souvenirs, de nos moments à nous.</p>
+      <p>À la fin, quelque chose t'attend. Quelque chose que je veux que tu lises en entier.</p>
+      <p style="color:var(--gold);">Prête à jouer ? ✨</p>
+    </div>
+    <button class="btn-main" onclick="startHunt()">Je suis prête 🌟</button>
+  </div>
+</div>
+
+<!-- ══════════ ÉNIGMES ══════════ -->
+<div class="screen" id="s-enigme">
+  <div class="progress" id="progress"></div>
+  <div class="card" id="enigme-card"></div>
+</div>
+
+<!-- ══════════ LETTRE FINALE ══════════ -->
+<div class="screen" id="s-final">
+  <div class="card">
+    <div class="letter-quote">❝</div>
+    <span class="final-heart">♥</span>
+    <div style="font-family:'Sacramento',cursive;font-size:clamp(2rem,7vw,4rem);color:var(--gold);text-align:center;margin-bottom:22px;">
+      Tu as tout trouvé, Chouchou
+    </div>
+    <div class="divider"></div>
+    <div class="card-body">
+      <p>Ma Djenie Flore,</p>
+      <p>Tu viens de prouver — encore une fois — ce que je savais déjà : tu es une femme forte, brillante, courageuse. Tu relèves chaque défi qu'on te pose, et ce soir tu m'as prouvé une fois de plus que notre histoire mérite chaque kilomètre qui nous sépare.</p>
+      <p>La vie ne sera pas tout rose. Il y aura des nuits difficiles, des silences qui pèsent, des moments où la distance entre le Cameroun et l'Italie semblera insurmontable. Mais je veux que cette vérité soit gravée dans ton cœur : <em style="color:var(--soft);">quoi qu'il arrive, tu ne seras jamais seule.</em></p>
+      <p>Même si le monde entier s'en allait, même si tout changeait — moi, je resterai là. Pas parce que je le dois, mais parce que tu es l'une des personnes les plus précieuses que la vie m'ait données.</p>
+      <p>Tu comptes, Chouchou. Profondément. Merci de m'avoir laissé entrer dans ta vie. Je suis heureux — vraiment heureux — de faire partie de la tienne. Merci de m'avoir donné cette chance.</p>
+      <p>J'ai confiance en toi, en tes capacités, en tout ce que tu peux accomplir. Et si un jour tu rencontres quelqu'un qui te rend vraiment heureuse… même si une petite partie de moi voudrait le transformer en tapis 😄 — je serai tout autant content de te voir rayonner.</p>
+      <p style="color:var(--gold);font-size:1.05rem;">Je t'aime, Chouchou. Même si tout le monde n'est plus là — <em>je serai toujours là pour toi.</em></p>
+    </div>
+    <div class="letter-sign">Ferdinand 💫</div>
+  </div>
+</div>
+
+<script>
+/* ════ ÉTOILES ════ */
+const cv=document.getElementById('stars-canvas'),cx=cv.getContext('2d');
+let ST=[];
+function rsz(){ cv.width=innerWidth; cv.height=innerHeight; }
+function initS(){
+  ST=[];
+  for(let i=0;i<220;i++) ST.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.2,ph:Math.random()*Math.PI*2,sp:Math.random()*.007+.002});
+}
+function drwS(t){
+  cx.clearRect(0,0,cv.width,cv.height);
+  ST.forEach(s=>{ const a=.25+.75*(.5+.5*Math.sin(t*s.sp*100+s.ph)); cx.beginPath(); cx.arc(s.x,s.y,s.r,0,Math.PI*2); cx.fillStyle=`rgba(255,245,215,${a})`; cx.fill(); });
+  requestAnimationFrame(drwS);
+}
+rsz(); initS(); requestAnimationFrame(drwS);
+window.addEventListener('resize',()=>{ rsz(); initS(); });
+
+/* ════ COEURS ════ */
+function spawnHeart(){
+  const el=document.createElement('div'); el.className='falling-heart';
+  el.textContent=['❤','💕','✨','💫','⭐','🌟'][Math.floor(Math.random()*6)];
+  el.style.cssText=`left:${Math.random()*100}vw;font-size:${.7+Math.random()*1.1}rem;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*3}s`;
+  document.getElementById('hearts').appendChild(el);
+  setTimeout(()=>el.remove(),15000);
+}
+setInterval(spawnHeart,900);
+
+/* ════ SPLASH : bouton NON fuit, OUI apparaît après 30s ════ */
+const btnNo=document.getElementById('btn-no'), btnYes=document.getElementById('btn-yes');
+let yesTimer=null, noBtnMoved=false;
+
+function moveNo(e){
+  e.preventDefault();
+  const wrap=btnNo.parentElement;
+  const ww=wrap.offsetWidth, wh=wrap.offsetHeight;
+  const bw=btnNo.offsetWidth,  bh=btnNo.offsetHeight;
+  const nx=Math.random()*(ww-bw);
+  const ny=Math.random()*(wh-bh);
+  btnNo.style.left=nx+'px';
+  btnNo.style.top=ny+'px';
+  btnNo.style.transform='none';
+  if(!yesTimer){ yesTimer=setTimeout(()=>btnYes.classList.add('visible'),30000); }
+}
+btnNo.addEventListener('mouseover',moveNo);
+btnNo.addEventListener('touchstart',moveNo,{passive:false});
+btnNo.addEventListener('click',moveNo);
+
+/* ════ NAVIGATION ════ */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ════ DONNÉES ════ */
+const STEPS=[
+  {
+    enigme:{ icon:'🥞', num:'Énigme 1 / 8',
+      q:'Quelle est la date de notre tout premier vrai rendez-vous, celui où on a fait des crêpes ensemble ?',
+      type:'text', answer:'28 aout 2024', hint:'C\'était fin août 2024… un chiffre entre le 27 et le 30 😊',
+      ko:'Hmm, pas tout à fait… réessaie Chouchou 💛' },
+    reveal:{ icon:'🥞', title:'Le 28 Août 2024',
+      text:'Ce jour-là, on a fait des crêpes ensemble. Un moment simple, tendre, parfait. Le genre de souvenir qui reste gravé pas parce qu\'il était extraordinaire… mais parce que c\'était toi.',
+      photos:3, pid:'crepes', label:'Tes photos de ce jour-là 📷' }
+  },
+  {
+    enigme:{ icon:'🍲', num:'Énigme 2 / 8',
+      q:'On s\'est revus le 31 Août. Qu\'est-ce qu\'on a mangé ensemble ce jour-là ?',
+      type:'text', answer:'eru', hint:'Un plat camerounais bien savoureux… 🍃',
+      ko:'Ce n\'est pas ça… pense à notre cuisine 🍃' },
+    reveal:{ icon:'🍲', title:'L\'Eru du 31 Août',
+      text:'Ce repas partagé avec toi avait une saveur particulière. Pas juste à cause du plat — mais parce que c\'était toi en face de moi. Ces moments simples, je les garde précieusement.',
+      photos:3, pid:'eru', label:'Tes photos de ce rendez-vous 📷' }
+  },
+  {
+    enigme:{ icon:'🎁', num:'Énigme 3 / 8',
+      q:'Qu\'est-ce qui était écrit sur le seul vrai cadeau que j\'ai pu t\'offrir ?',
+      type:'text', answer:'flore', hint:'C\'est une partie de ton prénom… 🌸',
+      ko:'Réfléchis à ton prénom, Chouchou 💛' },
+    reveal:{ icon:'🎁', title:'"Flore"',
+      text:'Ce cadeau était modeste — mais il portait ton nom. Parce que tout ce que je fais pour toi, je le fais pour Flore. Pour toi, exactement toi.',
+      photos:0, pid:'' }
+  },
+  {
+    enigme:{ icon:'💧', num:'Énigme 4 / 8',
+      q:'Parmi ces trois endroits, lequel était notre rendez-vous que tu as le plus aimé ?',
+      type:'choice', choices:['Lac Baleng','Chutes de la Métché','À la maison'], answer:1,
+      hint:'Un endroit avec de l\'eau… et beaucoup de beauté 💧',
+      ko:'Hmm… repense à nos sorties ensemble 💧' },
+    reveal:{ icon:'💧', title:'Les Chutes de la Métché',
+      text:'L\'eau qui tombe, le bruit sourd et apaisant, et toi à côté de moi. C\'était un de ces moments où j\'aurais voulu arrêter le temps. Je suis content que tu l\'aies aimé autant que moi.',
+      photos:5, pid:'chutes', label:'Tes photos & vidéo des Chutes 📷', video:true }
+  },
+  {
+    enigme:{ icon:'💌', num:'Énigme 5 / 8',
+      q:'Quel est le surnom que j\'utilise pour toi, celui que personne d\'autre n\'a ?',
+      type:'text', answer:'chouchou', hint:'C\'est doux, tendre… commence par "Chou" 🌿',
+      ko:'C\'est tout doux ce surnom… "Chou…" 🌿' },
+    reveal:{ icon:'💌', title:'Chouchou',
+      text:'Mon surnom pour toi. Rien que toi. Quand je dis "Chouchou", il n\'y a qu\'une seule personne dans ma tête — et c\'est toi.',
+      photos:0, pid:'' }
+  },
+  {
+    enigme:{ icon:'🌍', num:'Énigme 6 / 8',
+      q:'Il y a des kilomètres entre nous — toi en Italie, moi au Cameroun. Mais quelle est la seule chose que la distance ne pourra jamais effacer ?',
+      type:'text', answer:'amour', hint:'Un seul mot… le plus fort qui soit 💫',
+      ko:'Cherche dans ton cœur… 💫' },
+    reveal:{ icon:'🌍', title:'L\'amour',
+      text:'L\'amour n\'a pas de frontières. Pas de fuseau horaire. Pas de distance. Entre le Cameroun et l\'Italie, il voyage plus vite que n\'importe quel avion.',
+      photos:0, pid:'' }
+  },
+  {
+    enigme:{ icon:'⭐', num:'Énigme 7 / 8',
+      q:'Si je devais te décrire en un seul mot, lequel choisirais-je pour toi ?',
+      type:'choice', choices:['Courageuse','Forte','Extraordinaire'], answer:2,
+      hint:'Le mot qui dépasse tous les autres… ✨',
+      ko:'Pense plus grand encore… ✨' },
+    reveal:{ icon:'⭐', title:'Extraordinaire',
+      text:'C\'est le seul mot à la hauteur de ce que tu es. Pas ordinaire. Pas juste bien. Extraordinaire — et je ne dis pas ça pour te flatter. Je le pense vraiment.',
+      photos:0, pid:'' }
+  },
+  {
+    enigme:{ icon:'♥', num:'Énigme 8 / 8 — La dernière',
+      q:'Même si tout le monde s\'en allait, même si tout changeait autour de toi… que ferai-je toujours pour toi ?',
+      type:'text', answer:'je taime', hint:'Trois mots. Les plus importants que je connaisse 💛',
+      ko:'Ce sont les trois plus beaux mots… 💛' },
+    reveal:{ icon:'♥', title:'Je t\'aime',
+      text:'Voilà. La réponse a toujours été là. Même si tout le monde n\'est plus là — je serai toujours là pour toi. Maintenant, quelque chose t\'attend…',
+      photos:0, pid:'', isFinal:true }
+  }
+];
+
+let cur=0;
+
+/* ════ DÉMARRER ════ */
+function startHunt(){ cur=0; go('s-enigme'); renderStep(); }
+
+/* ════ PROGRESS ════ */
+function renderProgress(){
+  const el=document.getElementById('progress'); el.innerHTML='';
+  for(let i=0;i<STEPS.length;i++){
+    const d=document.createElement('div');
+    d.className='pdot'+(i<cur?' done':i===cur?' cur':'');
+    el.appendChild(d);
+  }
+}
+
+/* ════ RENDER STEP ════ */
+function renderStep(){
+  renderProgress();
+  const {enigme:e}=STEPS[cur];
+  const card=document.getElementById('enigme-card');
+  let iHTML='';
+  if(e.type==='text'){
+    iHTML=`<div class="input-row">
+      <input class="enigme-input" id="ei" type="text" placeholder="Ta réponse…" autocomplete="off">
+      <button class="enigme-submit" onclick="checkText()">→</button>
+    </div>`;
+  } else {
+    iHTML=`<div class="choices">`+e.choices.map((c,i)=>`<button class="choice-btn" onclick="checkChoice(${i},this)">${c}</button>`).join('')+`</div>`;
+  }
+  card.innerHTML=`
+    <div class="enigme-num">${e.num}</div>
+    <span class="big-icon">${e.icon}</span>
+    <div class="enigme-q">${e.q}</div>
+    ${iHTML}
+    <div class="feedback" id="fb"></div>
+    <div class="hint-txt">${e.hint}</div>
+    <div id="rzone"></div>
+  `;
+  const ei=document.getElementById('ei');
+  if(ei) ei.addEventListener('keydown',ev=>{ if(ev.key==='Enter') checkText(); });
+}
+
+/* ════ NORMALISE ════ */
+function norm(s){
+  return s.trim().toLowerCase()
+    .replace(/[àâä]/g,'a').replace(/[éèêë]/g,'e').replace(/[îï]/g,'i')
+    .replace(/[ôö]/g,'o').replace(/[ùûü]/g,'u').replace(/[ç]/g,'c')
+    .replace(/['\s\-]+/g,'');
+}
+
+/* ════ CHECK ════ */
+function checkText(){
+  const ei=document.getElementById('ei'), fb=document.getElementById('fb');
+  const val=norm(ei.value), ans=norm(STEPS[cur].enigme.answer);
+  if(val===ans||val.includes(ans)||ans.includes(val)){
+    ei.classList.add('ok'); ei.disabled=true;
+    fb.className='feedback ok'; fb.textContent='✓ Bonne réponse ! 💛';
+    setTimeout(showReveal,700);
+  } else {
+    ei.classList.add('error');
+    fb.className='feedback ko'; fb.textContent=STEPS[cur].enigme.ko;
+    setTimeout(()=>{ ei.classList.remove('error'); fb.textContent=''; },1700);
+  }
+}
+
+function checkChoice(idx,btn){
+  const fb=document.getElementById('fb');
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  if(idx===STEPS[cur].enigme.answer){
+    btn.classList.add('correct');
+    fb.className='feedback ok'; fb.textContent='✓ Bonne réponse ! 💛';
+    setTimeout(showReveal,700);
+  } else {
+    btn.classList.add('wrong');
+    fb.className='feedback ko'; fb.textContent=STEPS[cur].enigme.ko;
+    setTimeout(()=>{ btn.classList.remove('wrong'); document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=false); fb.textContent=''; },1700);
+  }
+}
+
+/* ════ REVEAL ════ */
+function showReveal(){
+  const r=STEPS[cur].reveal;
+  const zone=document.getElementById('rzone');
+
+  /* photos + vidéo — chemins depuis le dossier images/ */
+  const MEDIA={
+    crepes:[
+      'images/crepes1.jpg',
+      'images/crepes2.jpg',
+      'images/crepes3.jpg'
+    ],
+    eru:[
+      'images/eru1.jpg',
+      'images/eru2.jpg',
+      'images/eru3.jpg'
+    ],
+    chutes:[
+      'images/chutes1.jpg',
+      'images/chutes2.jpg',
+      'images/chutes3.jpg',
+      'images/chutes4.jpg',
+      'images/chutes5.jpg'
+    ],
+    chutes_video:'images/chutes.mp4'
+  };
+
+  let mediaHTML='';
+  if(r.photos>0 && r.pid){
+    const files=MEDIA[r.pid]||[];
+    let slots='';
+    files.forEach((src,i)=>{
+      slots+=`<div class="upload-slot">
+        <img src="${src}" alt="souvenir ${i+1}" onerror="this.parentElement.innerHTML='<span class=upload-slot-icon>📷</span>'">
+      </div>`;
+    });
+    if(r.video){
+      slots+=`<div class="upload-slot" style="width:160px;height:110px;">
+        <video src="${MEDIA.chutes_video}" controls playsinline style="width:100%;height:100%;object-fit:cover;border-radius:8px;"
+          onerror="this.parentElement.innerHTML='<span class=upload-slot-icon>🎬</span>'"></video>
+      </div>`;
+    }
+    mediaHTML=`
+      <div style="margin-top:14px;">
+        <p style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">${r.label||'Nos souvenirs 📷'}</p>
+        <div class="upload-grid">${slots}</div>
+      </div>`;
+  }
+
+  const nextBtn=r.isFinal
+    ? `<button class="btn-main" onclick="go('s-final')" style="margin-top:28px;">Lire la lettre 💛</button>`
+    : `<button class="btn-main" onclick="nextStep()" style="margin-top:28px;">Prête pour l'énigme suivante ? ✨</button>`;
+
+  zone.innerHTML=`
+    <div class="reveal-box">
+      <div class="reveal-title">${r.title}</div>
+      <div class="reveal-text">${r.text}</div>
+      ${mediaHTML}
+      ${nextBtn}
+    </div>`;
+
+  setTimeout(()=>zone.scrollIntoView({behavior:'smooth',block:'start'}),300);
+}
+
+
+
+/* ════ SUITE ════ */
+function nextStep(){
+  cur++;
+  if(cur>=STEPS.length){ go('s-final'); return; }
+  go('s-enigme');
+  setTimeout(renderStep,400);
+}
+</script>
+</body>
+</html>
